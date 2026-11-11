@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const { protect, allowRoles } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -59,6 +60,14 @@ router.post("/login", async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+});
+
+router.get("/me", protect, (req, res) => {
+  res.json({ message: "You are logged in", user: req.user });
+});
+
+router.get("/agent-only", protect, allowRoles("agent"), (req, res) => {
+  res.json({ message: "Welcome, agent" });
 });
 
 module.exports = router;
