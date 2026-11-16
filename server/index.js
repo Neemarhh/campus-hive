@@ -6,12 +6,16 @@ const mongoose = require("mongoose");
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use("/api/auth", require("./routes/auth"));
-app.use("/api/houses", require("./routes/houses"));
 
 app.get("/", (req, res) => {
   res.send("Campus Hive API is running");
 });
+
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/houses", require("./routes/houses"));
+app.use("/api/landlord", require("./routes/landlord"));
+app.use("/api/admin", require("./routes/admin"));
+app.use("/api/rooms", require("./routes/rooms"));
 
 mongoose
   .connect(process.env.MONGO_URI)

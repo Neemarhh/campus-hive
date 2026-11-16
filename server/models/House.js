@@ -13,7 +13,7 @@ const houseSchema = new mongoose.Schema(
     images: [String],
     video: { type: String },
 
-    // One fee amount, plus what it covers (agent fee, security, maintenance...)
+    // One fee amount, plus what it covers
     fee: { type: Number, default: 0 },
     feeCovers: [String],
 
@@ -25,6 +25,19 @@ const houseSchema = new mongoose.Schema(
     },
     ownershipDocument: { type: String },
     landlordConfirmed: { type: Boolean, default: false },
+    landlordToken: { type: String, select: false },
+
+    adminReview: {
+      checklist: {
+        documentMatches: Boolean,
+        addressMatches: Boolean,
+        picturesReal: Boolean,
+        feesComplete: Boolean,
+      },
+      note: String,
+      reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+      reviewedAt: Date,
+    },
 
     status: {
       type: String,

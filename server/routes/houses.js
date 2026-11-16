@@ -1,19 +1,49 @@
 const express = require("express");
+const crypto = require("crypto");
 const House = require("../models/House");
 const Room = require("../models/Room");
+const User = require("../models/User");
+const sendEmail = require("../utils/sendEmail");
 const { protect, allowRoles } = require("../middleware/auth");
 
 const router = express.Router();
 
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Students: list approved houses, with search and filters
 router.get("/", protect, async (req, res) => {
   try {
-    const houses = await House.find({ status: "approved" })
-      .select("-landlord -ownershipDocument -landlordConfirmed")
-      .populate("agent", "name phone");
+    const { search, school, maxDistance, minPrice, maxPrice, type, availability } = req.query;
 
+    const houseFilter = { status: "approved" };
+    if (school) houseFilter.school = new RegExp(escapeRegex(school), "i");
+    if (maxDistance) houseFilter.distanceKm = { $lte: Number(maxDistance) };
+    if (search) {
+      const re = new RegExp(escapeRegex(search), "i");
+      houseFilter.$or = [{ name: re }, { address: re }];
+    }
+
+    const houses = await House.find(houseFilter)
+      .select("-landlord -ownershipDocument -landlordConfirmed -adminReview")
+      .populate("agent", "name phone")
+      .sort({ distanceKm: 1 });
+
+    const roomFilterOn = type || availability || minPrice || maxPrice;
     const result = [];
+
     for (const h of houses) {
-      const rooms = await Room.find({ house: h._id }).select("type price status");
+      const roomFilter = { house: h._id };
+      if (type) roomFilter.type = type;
+      if (availability) roomFilter.status = availability;
+      if (minPrice || maxPrice) {
+        roomFilter.price = {};
+        if (minPrice) roomFilter.price.$gte = Number(minPrice);
+        if (maxPrice) roomFilter.price.$lte = Number(maxPrice);
+      }
+
+      const rooms = await Room.find(roomFilter).select("type price status");
+      if (roomFilterOn && rooms.length === 0) continue;
+
       result.push({ ...h.toObject(), rooms });
     }
 
@@ -39,16 +69,36 @@ router.post("/", protect, allowRoles("agent"), async (req, res) => {
       return res.status(400).json({ message: "Add at least one room" });
     }
 
+    const token = crypto.randomBytes(32).toString("hex");
+
     const house = await House.create({
       agent: req.user.id,
       name, address, school, distanceKm, lat, lng,
       facilities, images, video, fee, feeCovers,
       landlord, ownershipDocument,
+      landlordToken: token,
     });
 
     await Room.create(
       rooms.map((r) => ({ type: r.type, price: r.price, house: house._id }))
     );
+
+    try {
+      const agentUser = await User.findById(req.user.id);
+      await sendEmail({
+        to: landlord.email,
+        subject: `Please confirm your house listing: ${name}`,
+        html: `
+          <p>Hello ${landlord.name || ""},</p>
+          <p>${agentUser.name} has listed your house <b>${name}</b> (${address}) on Campus Hive.</p>
+          <p>Please confirm whether this is correct:</p>
+          <p><a href="${process.env.CLIENT_URL}/landlord/${token}">Review and respond</a></p>
+          <p>If you did not authorise this listing, choose Deny on that page.</p>
+        `,
+      });
+    } catch (mailErr) {
+      console.log("Email failed:", mailErr.message);
+    }
 
     res.status(201).json({
       message: "House submitted. Waiting for landlord confirmation.",
