@@ -124,4 +124,22 @@ router.get("/mine", protect, allowRoles("agent"), async (req, res) => {
   }
 });
 
+// One approved house, with its rooms and agent
+router.get("/:id", protect, async (req, res) => {
+  try {
+    const house = await House.findOne({ _id: req.params.id, status: "approved" })
+      .select("-landlord -ownershipDocument -landlordConfirmed -adminReview")
+      .populate("agent", "name phone");
+
+    if (!house) {
+      return res.status(404).json({ message: "House not found" });
+    }
+
+    const rooms = await Room.find({ house: house._id }).select("type price status");
+    res.json({ ...house.toObject(), rooms });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
