@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../api.js";
 
 export default function Login() {
@@ -14,7 +14,8 @@ export default function Login() {
       const res = await api.post("/auth/login", { email, password });
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
-      navigate("/houses");
+      const role = res.data.user.role;
+      navigate(role === "agent" ? "/agent" : role === "admin" ? "/admin" : "/houses");
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");
     }
@@ -31,6 +32,7 @@ export default function Login() {
         <button type="submit">Log in</button>
       </form>
       {error && <p>{error}</p>}
+      <p>No account yet? <Link to="/register">Sign up</Link></p>
     </div>
   );
 }
