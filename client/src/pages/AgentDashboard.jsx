@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../api.js";
 
 const statusText = {
@@ -64,6 +64,7 @@ export default function AgentDashboard() {
     <div>
       <button onClick={logout}>Log out</button>
       <h1>My listings</h1>
+      <Link to="/agent/add">+ Add a house</Link>
 
       {houses.length === 0 && <p>You have not listed any houses yet.</p>}
 
