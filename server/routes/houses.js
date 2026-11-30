@@ -41,7 +41,7 @@ router.get("/", protect, async (req, res) => {
         if (maxPrice) roomFilter.price.$lte = Number(maxPrice);
       }
 
-      const rooms = await Room.find(roomFilter).select("type price status");
+      const rooms = await Room.find(roomFilter).select("type price status peoplePerRoom");
       if (roomFilterOn && rooms.length === 0) continue;
 
       result.push({ ...h.toObject(), rooms });
@@ -80,7 +80,12 @@ router.post("/", protect, allowRoles("agent"), async (req, res) => {
     });
 
     await Room.create(
-      rooms.map((r) => ({ type: r.type, price: r.price, house: house._id }))
+      rooms.map((r) => ({
+        type: r.type,
+        price: r.price,
+        peoplePerRoom: r.peoplePerRoom || 1,
+        house: house._id,
+      }))
     );
 
     try {
@@ -135,7 +140,7 @@ router.get("/:id", protect, async (req, res) => {
       return res.status(404).json({ message: "House not found" });
     }
 
-    const rooms = await Room.find({ house: house._id }).select("type price status");
+    const rooms = await Room.find({ house: house._id }).select("type price status peoplePerRoom");
     res.json({ ...house.toObject(), rooms });
   } catch (err) {
     res.status(500).json({ message: err.message });

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import RegisterAgent from "./pages/RegisterAgent.jsx";
 import Houses from "./pages/Houses.jsx";
 import HouseDetails from "./pages/HouseDetails.jsx";
 import AgentDashboard from "./pages/AgentDashboard.jsx";
@@ -15,6 +16,7 @@ export default function App() {
       <Route path="/" element={<Navigate to="/login" />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/register-agent" element={<RegisterAgent />} />
       <Route path="/houses" element={<Houses />} />
       <Route path="/houses/:id" element={<HouseDetails />} />
       <Route path="/agent" element={<RequireRole role="agent"><AgentDashboard /></RequireRole>} />

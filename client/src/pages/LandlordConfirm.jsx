@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api.js";
+import { roomLabel } from "../roomLabel.js";
 
 export default function LandlordConfirm() {
   const { token } = useParams();
@@ -39,7 +40,7 @@ export default function LandlordConfirm() {
       <h3>Rooms</h3>
       <ul>
         {house.rooms.map((r, i) => (
-          <li key={i}>{r.type} · ₦{r.price.toLocaleString()}</li>
+          <li key={i}>{roomLabel(r)} · ₦{r.price.toLocaleString()}</li>
         ))}
       </ul>
       <p>If you did not authorise this listing, choose Deny.</p>

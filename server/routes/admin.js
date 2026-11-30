@@ -17,7 +17,7 @@ router.get("/pending", async (req, res) => {
 
     const result = [];
     for (const h of houses) {
-      const rooms = await Room.find({ house: h._id }).select("type price status");
+      const rooms = await Room.find({ house: h._id }).select("type price status peoplePerRoom");
       result.push({ ...h.toObject(), rooms });
     }
     res.json(result);

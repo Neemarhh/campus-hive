@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api.js";
+import { roomLabel } from "../roomLabel.js";
 
 const statusText = {
   waiting_landlord: "Waiting for the landlord to confirm",
@@ -81,7 +82,7 @@ export default function AgentDashboard() {
           {h.rooms.map((r) => (
             <div key={r._id}>
               <p>
-                {r.type} · ₦{r.price.toLocaleString()} ·{" "}
+                {roomLabel(r)} · ₦{r.price.toLocaleString()} ·{" "}
                 {r.status === "taken" ? "Taken" : "Vacant"}
               </p>
 

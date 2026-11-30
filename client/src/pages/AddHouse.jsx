@@ -39,7 +39,7 @@ export default function AddHouse() {
   });
   const [facilities, setFacilities] = useState([]);
   const [feeCovers, setFeeCovers] = useState([]);
-  const [rooms, setRooms] = useState([{ type: "self-contain", price: "" }]);
+  const [rooms, setRooms] = useState([{ type: "self-contain", price: "", peoplePerRoom: 1 }]);
   const [position, setPosition] = useState(null);
   const [focus, setFocus] = useState(null);
   const [mapMessage, setMapMessage] = useState("");
@@ -57,6 +57,7 @@ export default function AddHouse() {
     setRooms(rooms.map((r, idx) => (idx === i ? { ...r, [field]: value } : r)));
 
   const findAddress = async () => {
+    if (!form.address.trim()) return;
     const q = `${form.address}, ${school.city}, Nigeria`;
     try {
       const res = await fetch(
@@ -64,21 +65,21 @@ export default function AddHouse() {
       );
       const data = await res.json();
       if (data.length === 0) {
-        setMapMessage("Address not found. Click the map to place the pin yourself.");
+        setMapMessage("We couldn't find that street. Please tap the map where the house is.");
         return;
       }
       const p = { lat: Number(data[0].lat), lng: Number(data[0].lon) };
       setPosition(p);
       setFocus([p.lat, p.lng]);
-      setMapMessage("Pin placed. You can click the map to move it.");
+      setMapMessage("Pin placed from the address. You can tap the map to move it.");
     } catch {
-      setMapMessage("Search failed. Click the map to place the pin yourself.");
+      setMapMessage("The search didn't work. Please tap the map where the house is.");
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!position) return setError("Search the address or click the map to place the pin");
+    if (!position) return setError("Please tap the map to place the pin");
     try {
       await api.post("/houses", {
         name: form.name,
@@ -93,7 +94,11 @@ export default function AddHouse() {
         fee: Number(form.fee) || 0,
         landlord: { name: form.landlordName, email: form.landlordEmail, phone: form.landlordPhone },
         ownershipDocument: form.document,
-        rooms: rooms.map((r) => ({ type: r.type, price: Number(r.price) })),
+        rooms: rooms.map((r) => ({
+          type: r.type,
+          price: Number(r.price),
+          peoplePerRoom: r.type === "shared room" ? Number(r.peoplePerRoom) || 2 : 1,
+        })),
       });
       navigate("/agent");
     } catch (err) {
@@ -109,15 +114,22 @@ export default function AddHouse() {
       <form onSubmit={handleSubmit}>
         <h2>House details</h2>
         <input name="name" placeholder="House name" value={form.name} onChange={handleChange} required />
-        <input name="address" placeholder="Address or street (e.g. Ilorin Road, Marafa)" value={form.address} onChange={handleChange} required />
+        <input
+          name="address"
+          placeholder="Address or street (e.g. Ilorin Road, Marafa)"
+          value={form.address}
+          onChange={handleChange}
+          onBlur={findAddress}
+          required
+        />
         <select name="school" value={form.school} onChange={handleChange}>
           {SCHOOLS.map((s) => <option key={s.name}>{s.name}</option>)}
         </select>
         <input name="image" placeholder="Picture link (upload comes later)" value={form.image} onChange={handleChange} required />
 
         <h2>Location</h2>
-        <button type="button" onClick={findAddress}>Find address on map</button>
-        {mapMessage && <p>{mapMessage}</p>}
+        <button type="button" onClick={findAddress}>Search the address again</button>
+        {mapMessage && <p><b>{mapMessage}</b></p>}
         <MapContainer center={[school.lat, school.lng]} zoom={14} style={{ height: "300px", width: "100%" }}>
           <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
           <ClickToPlace onPick={(lat, lng) => setPosition({ lat, lng })} />
@@ -150,13 +162,27 @@ export default function AddHouse() {
             <select value={r.type} onChange={(e) => updateRoom(i, "type", e.target.value)}>
               {ROOM_TYPES.map((t) => <option key={t}>{t}</option>)}
             </select>
-            <input type="number" placeholder="Rent (₦)" value={r.price} onChange={(e) => updateRoom(i, "price", e.target.value)} required />
+            {r.type === "shared room" && (
+              <input
+                type="number" min="2" placeholder="People per room"
+                value={r.peoplePerRoom}
+                onChange={(e) => updateRoom(i, "peoplePerRoom", e.target.value)}
+                required
+              />
+            )}
+            <input
+              type="number"
+              placeholder={r.type === "shared room" ? "Rent per person (₦)" : "Rent (₦)"}
+              value={r.price}
+              onChange={(e) => updateRoom(i, "price", e.target.value)}
+              required
+            />
             {rooms.length > 1 && (
               <button type="button" onClick={() => setRooms(rooms.filter((_, idx) => idx !== i))}>Remove</button>
             )}
           </div>
         ))}
-        <button type="button" onClick={() => setRooms([...rooms, { type: "single room", price: "" }])}>
+        <button type="button" onClick={() => setRooms([...rooms, { type: "single room", price: "", peoplePerRoom: 1 }])}>
           Add another room
         </button>
 

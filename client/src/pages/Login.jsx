@@ -33,6 +33,7 @@ export default function Login() {
       </form>
       {error && <p>{error}</p>}
       <p>No account yet? <Link to="/register">Sign up</Link></p>
+      <p>Are you an agent? <Link to="/register-agent">Sign up as an agent</Link></p>
     </div>
   );
 }

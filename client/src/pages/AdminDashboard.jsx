@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api.js";
+import { roomLabel } from "../roomLabel.js";
 
 const emptyChecklist = {
   documentMatches: false,
@@ -87,7 +88,7 @@ export default function AdminDashboard() {
           <p>Facilities: {h.facilities.join(", ")}</p>
           <ul>
             {h.rooms.map((r) => (
-              <li key={r._id}>{r.type} · ₦{r.price.toLocaleString()}</li>
+              <li key={r._id}>{roomLabel(r)} · ₦{r.price.toLocaleString()}</li>
             ))}
           </ul>
 

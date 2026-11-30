@@ -18,7 +18,7 @@ router.get("/:token", async (req, res) => {
       return res.status(404).json({ message: "This link is invalid or has already been used" });
     }
 
-    const rooms = await Room.find({ house: house._id }).select("type price");
+    const rooms = await Room.find({ house: house._id }).select("type price peoplePerRoom");
     res.json({ ...house.toObject(), rooms });
   } catch (err) {
     res.status(500).json({ message: err.message });

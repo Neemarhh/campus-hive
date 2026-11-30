@@ -9,6 +9,7 @@ const roomSchema = new mongoose.Schema(
       required: true,
     },
     price: { type: Number, required: true },
+    peoplePerRoom: { type: Number, default: 1 },
     status: {
       type: String,
       enum: ["vacant", "taken", "not_confirmed"],

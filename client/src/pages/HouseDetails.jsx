@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import api from "../api.js";
+import { roomLabel } from "../roomLabel.js";
 
 const pin = L.icon({
   iconUrl: markerIcon,
@@ -68,7 +69,7 @@ export default function HouseDetails() {
         <tbody>
           {house.rooms.map((r) => (
             <tr key={r._id}>
-              <td>{r.type}</td>
+              <td>{roomLabel(r)}</td>
               <td>₦{r.price.toLocaleString()}</td>
               <td>₦{(r.price + house.fee).toLocaleString()}</td>
               <td>{r.status === "vacant" ? "Vacant" : "Taken"}</td>
